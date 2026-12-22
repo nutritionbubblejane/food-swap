@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>食材等量替換</title>
+<meta name="claude:search" content="食材分量替換計算機：選原本要吃的食物和克數，再選想換成的食物，依蛋白質、碳水、脂肪、熱量或膳食纖維算出等量的克數。涵蓋全穀雜糧、豆魚蛋肉、乳品、蔬菜、水果、油脂與堅果種子六大類，並列出同一基準下所有食物的替換克數；也能照營養標示加入自己的食物，例如市售豆漿或乳清蛋白粉。像食物代換表的互動版本，文青日雜風：米白紙感底色、明朝體標題、細線排版與手繪天秤插圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe6,#23211d);--ink:light-dark(#3a3632,#ece6da);--mute:light-dark(#857d72,#a89f92);
+--panel:light-dark(#ebe5d8,#2c2924);--line:light-dark(#d4cbbb,#47423a);--paper:light-dark(#faf8f3,#1c1a17);
+--red:light-dark(#4f5d6b,#a9b8c6);--a:light-dark(#b9ad9a,#6e665a);--b:var(--red);--mus:light-dark(#a8813a,#d2b06d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.85 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.03em;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3,.big,.item .g,.grp b{font-family:"Noto Serif TC",serif}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:28px}
+@media(max-width:640px){header .wrap{grid-template-columns:minmax(0,1fr)}header svg{max-width:220px}}
+.vol{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:22px}
+.vol::after{content:"";flex:1;height:1px;background:var(--line)}
+h1{font-size:clamp(34px,5.5vw,52px);line-height:1.15;margin:0 0 16px;font-weight:600;letter-spacing:.08em}
+header p{margin:0;max-width:36em;color:var(--mute)}
+header svg{width:100%;height:auto;color:var(--ink)}
+.tool{border-bottom:1px solid var(--line);padding-block:clamp(20px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(14px,2.5vw,36px);align-items:start}
+@media(max-width:760px){.tool{grid-template-columns:minmax(0,1fr)}.arrow{transform:rotate(90deg);justify-self:center}}
+.plate{background:var(--paper);border:1px solid var(--line);padding:20px 22px}
+.plate h2{margin:0 0 6px;font-size:18px;font-weight:600;display:flex;align-items:baseline;gap:10px}
+.plate h2 small{font:300 13px "Noto Sans TC",sans-serif;color:var(--mute)}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+select,input{font:inherit;font-size:16px;font-weight:400;width:100%;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+select option{background:var(--paper);color:var(--ink)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--mus);outline-offset:3px}
+.inrow{display:flex;gap:10px;align-items:end}
+.done{display:none;flex:none;min-height:40px;padding:4px 16px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-size:14px;cursor:pointer}
+.inrow:focus-within .done{display:block}
+.cform{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 18px;background:var(--paper);border:1px solid var(--line);padding:8px 22px 20px}
+.cform .wide{grid-column:1/-1}
+input::placeholder{color:var(--mute);opacity:.6;font-size:14px}
+.minebox{margin-top:clamp(20px,3vw,32px);border:1px solid var(--line);background:var(--paper)}
+.minebox summary{cursor:pointer;min-height:52px;padding:12px 22px;font-family:"Noto Serif TC",serif;font-weight:600;font-size:17px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.minebox summary::-webkit-details-marker{display:none}
+.minebox .plus{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--ink);font-family:"Noto Sans TC",sans-serif;font-weight:400}
+.minebox[open] .plus{background:var(--ink);color:var(--bg)}
+.minebox>.lead,.minebox>#mylist{padding:0 22px}
+.minebox .cform{border:0;border-top:1px dashed var(--line);background:transparent}
+.minebox #mylist{padding-bottom:12px}
+.addlink{margin-top:10px;min-height:40px;padding:4px 0;border:0;background:none;color:var(--red);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.add{min-height:44px;margin-top:14px;padding:6px 28px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;cursor:pointer}
+.mine{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+#mylist{margin-top:14px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.big{font-size:clamp(46px,7vw,72px);font-weight:400;line-height:1;margin:18px 0 6px;color:var(--red)}
+.big small{font-size:.32em;margin-left:6px;color:var(--ink)}
+.sub{color:var(--mute);font-size:14px;min-height:1.5em}
+.arrow{align-self:center;width:52px;height:52px;border-radius:50%;background:transparent;color:var(--ink);border:1px solid var(--ink);display:grid;place-items:center;font-size:20px;cursor:pointer}
+.arrow:hover{background:var(--ink);color:var(--bg)}
+.basis{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.basis span{font-family:"Noto Serif TC",serif;font-weight:600;margin-right:6px}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{grid-column:1/-1;margin:0;padding:12px 0 12px 16px;border-left:2px solid var(--mus);font-size:15px}
+.note:empty{display:none}
+.cmp{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 32px;border-top:1px dashed var(--line);padding-top:20px}
+.m b{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.m b em{font-style:normal;font-weight:400}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:4px}
+.bar i{height:6px;display:block}
+.bar .t{width:3.2em;flex:none}
+.leg{grid-column:1/-1;font-size:13px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}
+.leg i{display:inline-block;width:18px;height:6px;vertical-align:3px;margin-right:6px}
+section h3{font-size:clamp(22px,3vw,28px);line-height:1.3;margin:0 0 6px;font-weight:600;letter-spacing:.05em}
+.lead{color:var(--mute);margin:0 0 18px;font-size:15px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tabs .chip{flex:none}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:start;background:transparent;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.item:hover{background:var(--paper)}
+.item.on{background:var(--paper);box-shadow:inset 3px 0 0 var(--mus)}
+.item .n{font-weight:500}
+.item .g{font-size:20px;color:var(--red);text-align:end}
+.item .d{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.item .k{grid-column:1/-1;height:3px;background:var(--line);margin-top:4px}
+.item .k i{display:block;height:100%;background:var(--mus)}
+.item.na{opacity:.5}
+.item.na .g{color:var(--mute);font-size:14px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;margin-top:8px}
+.grp{border-top:1px solid var(--ink);padding-top:10px}
+.grp b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px}
+.grp b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.grp span{font-size:14px;color:var(--mute)}
+footer .wrap{border-top:1px solid var(--ink);padding-top:20px;color:var(--mute);font-size:13px}
+footer p{max-width:80ch;margin:0 0 8px}
+@media(prefers-reduced-motion:no-preference){.bar i,.item .k i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div>
+<div class="vol">食材手帖　第一號</div>
+<h1>食材等量替換</h1>
+<p>原本打算吃的，今天想換一換。選一個基準，例如蛋白質，就能算出新食材該吃幾克，也看得見熱量與脂肪悄悄差了多少。</p>
+</div>
+<svg viewBox="0 0 300 190" role="img" aria-label="手繪風天秤，兩邊各放一盤食材">
+ <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M150 40 V160 M118 172 H182 M128 160 H172"/>
+  <circle cx="150" cy="34" r="6"/>
+  <path d="M60 52 Q150 40 240 52"/>
+  <path d="M60 52 L36 104 M60 52 L84 104 M240 52 L216 104 M240 52 L264 104"/>
+  <path d="M26 104 H94 Q90 122 60 124 Q30 122 26 104 Z"/>
+  <path d="M206 104 H274 Q270 122 240 124 Q210 122 206 104 Z"/>
+ </g>
+ <ellipse cx="60" cy="98" rx="22" ry="8" fill="var(--a)"/>
+ <path d="M44 96 q8 -9 16 -3 q8 -8 16 2" fill="none" stroke="currentColor" stroke-width="1.2"/>
+ <ellipse cx="240" cy="98" rx="22" ry="8" fill="var(--mus)" opacity=".75"/>
+ <path d="M224 97 q10 -10 22 -4 q6 2 10 5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+ <text x="60" y="146" text-anchor="middle" font-size="13" fill="currentColor" font-family="Noto Serif TC,serif">雞胸肉</text>
+ <text x="240" y="146" text-anchor="middle" font-size="13" fill="currentColor" font-family="Noto Serif TC,serif">梅花豬</text>
+</svg>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section class="tool" aria-label="替換計算">
+  <div class="plate">
+    <h2>原本要吃</h2>
+    <div class="row2">
+      <div><label for="g1">類別</label><select id="g1"></select></div>
+      <div><label for="f1">食物</label><select id="f1"></select></div>
+    </div>
+    <label for="w1">分量（克）</label>
+    <div class="inrow"><input id="w1" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="5" value="100"><button type="button" class="done" id="done">完成</button></div>
+    <div class="sub" id="s1"></div>
+    <button type="button" class="addlink" data-side="1">＋ 找不到？加入自己的食物</button>
+  </div>
+  <button class="arrow" id="swap" type="button" aria-label="對調兩邊食物" title="對調">⇄</button>
+  <div class="plate out">
+    <h2>想改吃</h2>
+    <div class="row2">
+      <div><label for="g2">類別</label><select id="g2"></select></div>
+      <div><label for="f2">食物</label><select id="f2"></select></div>
+    </div>
+    <div class="big" id="w2" aria-live="polite">–</div>
+    <div class="sub" id="s2"></div>
+    <button type="button" class="addlink" data-side="2">＋ 找不到？加入自己的食物</button>
+  </div>
+  <div class="basis" role="group" aria-label="替換基準"><span>以什麼等量：</span><div id="bases" style="display:contents"></div></div>
+  <p class="note" id="note"></p>
+  <div class="leg"><span><i style="background:var(--a)"></i>原本的分量</span><span><i style="background:var(--b)"></i>替換後的分量</span></div>
+  <div class="cmp" id="cmp"></div>
+</section>
+
+<details id="mine" class="minebox">
+  <summary><span class="plus">＋</span> 找不到想吃的？照包裝營養標示加入自己的食物 <span id="mcount" class="sub"></span></summary>
+  <p class="lead">市售豆漿、蛋白粉等各品牌數值差很多，照包裝營養標示「每 100 公克（或毫升）」那一欄填入最準。資料只存在這台裝置的瀏覽器裡。</p>
+  <form id="cf" class="cform" autocomplete="off">
+    <div class="wide"><label for="cn">名稱</label><input id="cn" maxlength="30" placeholder="例如：某品牌無糖豆漿"></div>
+    <div><label for="cg">類別</label><select id="cg"></select></div>
+    <div><label for="cp">蛋白質（克）</label><input id="cp" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div><label for="cfa">脂肪（克）</label><input id="cfa" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div><label for="cc">碳水化合物（克）</label><input id="cc" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div><label for="cb">膳食纖維（克）</label><input id="cb" type="number" inputmode="decimal" min="0" step="any" placeholder="可不填"></div>
+    <div><label for="ck">熱量（大卡）</label><input id="ck" type="number" inputmode="decimal" min="0" step="any" placeholder="不填自動算"></div>
+    <div><label for="cuw">一份重量（克）</label><input id="cuw" type="number" inputmode="decimal" min="0" step="any" placeholder="可不填"></div>
+    <div><label for="cun">單位名稱</label><input id="cun" maxlength="10" placeholder="例如：匙、瓶"></div>
+    <div class="wide"><button type="submit" class="add">加入</button> <span id="cmsg" class="sub" aria-live="polite"></span></div>
+  </form>
+  <div id="mylist"></div>
+</details>
+
+<section style="margin-top:clamp(28px,4vw,48px)">
+  <h3 id="lh">同樣的蛋白質，換成其他食物要吃幾克</h3>
+  <p class="lead">點任一個食物就會設為「想改吃」。芥末色細線是這個分量的熱量，越長越高。</p>
+  <div class="tabs" id="tabs" role="group" aria-label="篩選類別"></div>
+  <div class="list" id="list"></div>
+</section>
+<section style="margin-top:clamp(28px,4vw,48px)">
+  <h3>六大類的「一份」是多少</h3>
+  <p class="lead">依衛福部食物代換表的定義，同一類裡的一份可以直接互換；工具會用這個換算顯示「約幾份」。</p>
+  <div class="groups" id="groups"></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+<p>營養數值為每 100 克可食部分的約略值，參考台灣食品營養成分資料庫與常見標示整理；肉類、蔬菜、水果為生重，白飯、糙米飯、義大利麵為煮熟重量，鮮乳、豆漿以 1 毫升約 1 克計；市售豆漿與蛋白粉為常見產品的一般值；有品牌名稱的項目取自官網或公開標示，依口味與包裝版本會不同，實際請以包裝標示為準。不同品種、部位與烹調方式會有差異。</p>
+<p>此工具僅供飲食規劃參考，若有疾病或特殊飲食需求，請依營養師或醫師建議調整。</p>
+</div></footer>
+
+<script>
+{
+// [名稱, 類別, 蛋白質, 脂肪, 碳水, 纖維, 熱量, 單位名, 單位克]
+const G=[
+ {id:'grain',n:'全穀雜糧類',c:'#b08a3e',key:'c',per:15,def:'碳水化合物 15 克、蛋白質 2 克、約 70 大卡',ex:'白飯 40 克、地瓜 55 克'},
+ {id:'meat',n:'豆魚蛋肉類',c:'#a5574a',key:'p',per:7,def:'蛋白質 7 克，脂肪 3–10 克不等',ex:'雞胸肉 30 克、雞蛋 1 顆'},
+ {id:'dairy',n:'乳品類',c:'#6f8aa3',key:'p',per:8,def:'蛋白質 8 克、碳水 12 克，脂肪依全脂/低脂/脫脂',ex:'鮮乳 240 毫升'},
+ {id:'veg',n:'蔬菜類',c:'#7d8f69',key:'w',per:100,def:'生重 100 克，約 25 大卡',ex:'青菜煮熟約半碗'},
+ {id:'fruit',n:'水果類',c:'#c48a8f',key:'c',per:15,def:'碳水化合物 15 克、約 60 大卡',ex:'香蕉半根、芭樂 1/3 顆'},
+ {id:'fat',n:'油脂與堅果種子類',c:'#8c7a5b',key:'f',per:5,def:'脂肪 5 克、約 45 大卡',ex:'油 1 茶匙、杏仁果 5 粒'}];
+const F=[
+ ['雞胸肉（去皮）','meat',22.4,0.9,0,0,104],
+ ['雞腿肉（去皮）','meat',18.5,7,0,0,135],
+ ['梅花豬','meat',17,22,0,0,266],
+ ['豬里肌','meat',22,6,0,0,142],
+ ['牛腱','meat',21,4,0,0,125],
+ ['牛小排','meat',15,30,0,0,330],
+ ['鮭魚','meat',20,14,0,0,206],
+ ['鯛魚片','meat',18.8,2,0,0,96],
+ ['白蝦','meat',19.5,0.8,0.3,0,86],
+ ['鮪魚罐頭（水煮）','meat',25,1,0,0,110],
+ ['雞蛋','meat',12.5,9,1.6,0,134,'顆',55],
+ ['板豆腐','meat',8.5,3.4,5,0.6,84,'塊',140],
+ ['嫩豆腐','meat',4.9,2.1,2,0.4,51,'盒',300],
+ ['無糖豆漿','meat',3.6,1.9,0.8,1.3,35,'杯（240ml）',240],
+ ['毛豆仁','meat',14.6,5,12.6,6.4,129],
+ ['白飯','grain',3.1,0.3,41,0.6,183,'碗',160],
+ ['糙米飯','grain',3,1,36,1.8,165,'碗',160],
+ ['燕麥片（乾）','grain',11.5,9,66,8.5,389],
+ ['地瓜','grain',1.2,0.2,27.8,2.5,117],
+ ['馬鈴薯','grain',2.6,0.2,15.8,1.3,77],
+ ['南瓜','grain',1.9,0.2,15,1.7,74],
+ ['玉米','grain',3.3,1.3,19,3,98,'根（可食）',150],
+ ['白吐司','grain',8.5,5,50,2.2,281,'片',30],
+ ['義大利麵（熟）','grain',5.8,0.9,31,1.8,158],
+ ['紅豆（乾）','grain',20.9,0.6,60,12.3,330],
+ ['全脂鮮乳','dairy',3,3.6,4.8,0,63,'杯（240ml）',240],
+ ['低脂鮮乳','dairy',3.2,1.5,4.9,0,46,'杯（240ml）',240],
+ ['脫脂鮮乳','dairy',3.4,0.2,5,0,35,'杯（240ml）',240],
+ ['無糖優格','dairy',3.6,3.2,5,0,63],
+ ['希臘優格（無糖）','dairy',9.5,2,4,0,72],
+ ['起司片','dairy',18,24,6,0,312,'片',20],
+ ['全脂奶粉','dairy',26,27,38,0,500,'匙',8],
+ ['青花菜','veg',3.7,0.2,4.4,3.1,28],
+ ['菠菜','veg',2.2,0.3,2.4,1.9,18],
+ ['高麗菜','veg',1.3,0.1,4.8,1.1,23],
+ ['地瓜葉','veg',3.3,0.6,4.4,3.1,30],
+ ['小白菜','veg',1.4,0.2,2.3,1.6,13],
+ ['牛番茄','veg',0.8,0.1,3.6,1,18],
+ ['杏鮑菇','veg',2.7,0.2,8.3,3.1,37],
+ ['紅蘿蔔','veg',1,0.2,8.9,2.6,39],
+ ['香蕉','fruit',1.5,0.1,22,1.6,85,'根（可食）',100],
+ ['蘋果','fruit',0.2,0.1,13.5,1.3,52],
+ ['芭樂','fruit',0.8,0.1,9.6,3,38],
+ ['奇異果','fruit',1.1,0.3,13,2.7,56,'顆',85],
+ ['葡萄','fruit',0.5,0.2,16.5,0.6,66],
+ ['西瓜','fruit',0.8,0.1,8,0.3,33],
+ ['木瓜','fruit',0.6,0.1,9.9,1.4,40],
+ ['柳丁','fruit',0.8,0.1,10.7,2.3,45],
+ ['藍莓','fruit',0.7,0.3,14.5,2.4,57],
+ ['橄欖油','fat',0,100,0,0,884,'茶匙',5],
+ ['奶油','fat',0.9,81,0.1,0,717,'茶匙',5],
+ ['酪梨','fat',2,15,8.5,6.7,160],
+ ['杏仁果','fat',21,50,22,12.5,579,'粒',1.2],
+ ['核桃','fat',15,65,14,6.7,654],
+ ['腰果','fat',18,44,30,3.3,553],
+ ['花生','fat',26,49,16,8.5,567],
+ ['黑芝麻','fat',18,50,23,12,573],
+ ['美乃滋','fat',1,75,0.6,0,680,'匙',15],
+ ['市售含糖豆漿','meat',3,1.6,7,0.8,54,'瓶（450ml）',450],
+ ['市售高蛋白無糖豆漿','meat',4.5,2.2,1.5,1.5,44,'瓶（450ml）',450],
+ ['大豆分離蛋白粉','meat',88,3.4,7.4,5.6,335,'匙',30],
+ ['乳清蛋白粉（濃縮 WPC）','dairy',78,6,8,0,400,'匙',30],
+ ['分離乳清蛋白（WPI）','dairy',88,1,3,0,375,'匙',30],
+ // 品牌資料：來源見「市售品牌營養資料庫」試算表
+ ['統一陽光 無加糖高纖豆漿','meat',3.75,1.9,3.5,2.1,41.9,'瓶（400ml）',400],
+ ['Myprotein Impact 乳清（櫻花草莓牛奶）','dairy',76.7,6.3,9.3,0,380,'匙',30],
+ ['ON Gold Standard 100% Whey（巧克力）','dairy',78.9,3.3,9.9,0,394.7,'匙',30.4],
+ ['義美 無加糖元氣豆奶','meat',3.2,1.6,1.6,0,33.7,'瓶（250ml）',250],
+ ['義美 無加糖厚豆奶','meat',5.3,2.7,3.5,1.3,57,'份（312ml）',312],
+ ['光泉 無加糖豆漿','meat',3.4,1.8,1.6,0,36.2,'瓶（200ml）',200],
+ ['光泉 無加糖黑豆漿','meat',3.5,1.8,1.3,0,35.4,'杯（240ml）',240],
+ ['龜甲萬 調製豆乳（原味）','meat',3.8,2.4,2.3,0,46,'杯（240ml）',240],
+ ['Myprotein Impact 大豆分離蛋白（原味）','meat',79,0.8,6.9,0,352,'匙',30],
+ ['Myprotein 透明分離乳清（麝香葡萄）','dairy',75,0.5,11,0,347,'匙',25],
+ ['Myprotein Impact 乳清（黑芝麻拿鐵）','dairy',72,5.9,8.3,0,375,'匙',30],
+ ['Dymatize ISO100（香草）','dairy',89,1,2,0,379,'匙',28]
+].map((r,i)=>({i,n:r[0],g:r[1],p:r[2],f:r[3],c:r[4],fb:r[5],k:r[6],u:r[7],uw:r[8]}));
+const B=[
+ {id:'p',n:'蛋白質',u:'克'},{id:'c',n:'碳水化合物',u:'克'},{id:'f',n:'脂肪',u:'克'},
+ {id:'k',n:'熱量',u:'大卡'},{id:'fb',n:'膳食纖維',u:'克'},{id:'s',n:'代換份數',u:'份'}];
+const M=[['k','熱量','大卡'],['p','蛋白質','克'],['c','碳水化合物','克'],['f','脂肪','克']];
+const $=id=>document.getElementById(id);
+const byId=i=>F.find(f=>f.i==i)||F[0];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// 自訂食物：存在這台裝置的瀏覽器
+let C=[];try{C=JSON.parse(localStorage.getItem('swap-custom')||'[]')}catch(e){}
+for(const c of C)F.push(c);
+const saveC=()=>{try{localStorage.setItem('swap-custom',JSON.stringify(F.filter(f=>f.cu)))}catch(e){}};
+const gOf=id=>G.find(g=>g.id===id);
+const r1=x=>Math.round(x*10)/10;
+// 一份的克數
+const serv=f=>{const g=gOf(f.g);if(g.key==='w')return g.per;const v=f[g.key];return v>0.5?g.per/v*100:null};
+const amt=(f,b,w)=>b==='s'?(serv(f)?w/serv(f):0):f[b]*w/100;
+let basis='p',tab='same',pinned=false;
+
+function opts(sel,g,keep){const fs=F.filter(f=>f.g===g);sel.innerHTML=fs.map(f=>`<option value="${f.i}">${esc(f.n)}${f.cu?'（自訂）':''}</option>`).join('');if(keep!=null&&fs.some(f=>f.i==keep))sel.value=keep}
+for(const s of[$('g1'),$('g2')])s.innerHTML=G.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
+$('bases').innerHTML=B.map(b=>`<button type="button" class="chip" data-b="${b.id}">${b.n}</button>`).join('');
+$('groups').innerHTML=G.map(g=>`<div class="grp" style="--c:${g.c}"><b>${g.n}</b><span>1 份＝${g.def}</span><br><span>例：${g.ex}</span></div>`).join('');
+
+function autoBasis(){const g=gOf(byId($('f1').value).g);basis=g.key==='w'?'s':g.key}
+function unitTxt(f,w){return f.u?`，約 ${r1(w/f.uw)} ${f.u}`:''}
+function servTxt(f,w){const s=serv(f);return s?`約 ${r1(w/s)} 份${gOf(f.g).n}`:''}
+
+function render(){
+ const a=byId($('f1').value),b=byId($('f2').value),w=Math.max(0,parseFloat($('w1').value)||0);
+ const bb=B.find(x=>x.id===basis);
+ for(const c of document.querySelectorAll('[data-b]'))c.setAttribute('aria-pressed',c.dataset.b===basis);
+ $('s1').textContent=w?[servTxt(a,w),unitTxt(a,w).slice(1)].filter(Boolean).join('，'):'';
+ const need=amt(a,basis,w),per=amt(b,basis,100);
+ let w2=null,note='';
+ if(basis==='s'&&a.g!==b.g)note=`「代換份數」只適用同一類食物互換；${a.n}和${b.n}不同類，建議改用蛋白質、碳水或熱量當基準。`;
+ if(need<=0.05&&w)note=`${w} 克${a.n}幾乎不含${bb.n}，沒辦法用這個基準換算，試試其他基準。`;
+ else if(per<=0.05)note=`${b.n}幾乎不含${bb.n}，沒辦法用它補足，試試其他基準或其他食物。`;
+ else w2=need/per*100;
+ if(basis==='s'&&a.g!==b.g)w2=null;
+ if(w2!=null){
+  $('w2').innerHTML=`${Math.round(w2)}<small>克</small>`;
+  $('s2').textContent=[servTxt(b,w2),unitTxt(b,w2).slice(1)].filter(Boolean).join('，');
+  const dk=b.k*w2/100-a.k*w/100;
+  if(w2>1000)note=`要吃到 ${Math.round(w2)} 克${b.n}才補得到同樣的${bb.n}，實際上不太可行，可以考慮同類的其他食物。`;
+  else if(Math.abs(dk)>=80&&basis!=='k')note=`${bb.n}一樣，但熱量${dk>0?'多了':'少了'}約 ${Math.round(Math.abs(dk))} 大卡${b.f*w2/100-a.f*w/100>5?`，主要來自脂肪（多 ${Math.round(b.f*w2/100-a.f*w/100)} 克）`:''}。`;
+ }else{$('w2').textContent='–';$('s2').textContent=''}
+ $('note').textContent=note;
+ renderMine();
+ // 營養比較
+ const rows=M.map(([k,n,u])=>{const x=a[k]*w/100,y=w2!=null?b[k]*w2/100:0,mx=Math.max(x,y,0.001);
+  return `<div class="m"><b>${n}<em>${r1(x)} → ${w2!=null?r1(y):'–'} ${u}</em></b>
+  <div class="bar"><span class="t">原本</span><i style="width:${x/mx*85}%;background:var(--a)"></i></div>
+  <div class="bar"><span class="t">替換</span><i style="width:${y/mx*85}%;background:var(--b)"></i></div></div>`});
+ $('cmp').innerHTML=rows.join('');
+ // 清單
+ $('lh').textContent=basis==='s'?`同樣份數的${gOf(a.g).n}，換成其他食物要吃幾克`:`同樣的${bb.n}（${r1(need)} ${bb.u}），換成其他食物要吃幾克`;
+ $('tabs').innerHTML=[{id:'same',n:'同類'},{id:'all',n:'全部'},...G].map(g=>`<button type="button" class="chip" data-t="${g.id}" aria-pressed="${g.id===tab}">${g.n}</button>`).join('');
+ const gid=tab==='same'?b.g:tab;
+ const list=F.filter(f=>gid==='all'||f.g===gid).map(f=>{const pv=amt(f,basis,100);const ok=need>0.05&&pv>0.05&&!(basis==='s'&&f.g!==a.g);const gw=ok?need/pv*100:null;return{f,gw,kc:ok?f.k*gw/100:0}});
+ list.sort((x,y)=>(x.gw==null)-(y.gw==null)||(x.kc-y.kc));
+ const mk=Math.max(...list.map(x=>x.kc),1);
+ $('list').innerHTML=list.map(({f,gw,kc})=>`<button type="button" class="item${f.i===b.i?' on':''}${gw==null?' na':''}" data-f="${f.i}">
+  <span class="n">${esc(f.n)}${f.cu?'（自訂）':''}</span><span class="g">${gw==null?'無法換算':Math.round(gw)+' 克'}</span>
+  <span class="d">${gw==null?gOf(f.g).n:`${Math.round(kc)} 大卡・脂肪 ${r1(f.f*gw/100)} 克${f.u?`・約 ${r1(gw/f.uw)} ${f.u}`:''}`}</span>
+  <span class="k"><i style="width:${kc/mk*100}%"></i></span></button>`).join('');
+}
+
+function setSide(n,fi){const f=byId(fi);fi=f.i;$('g'+n).value=f.g;opts($('f'+n),f.g,fi)}
+$('g1').addEventListener('change',()=>{opts($('f1'),$('g1').value);autoBasis();render()});
+$('f1').addEventListener('change',()=>{autoBasis();render()});
+$('w1').addEventListener('input',render);
+// 收起手機鍵盤：按完成鍵、點「完成」或點空白處
+const hide=()=>{const a=document.activeElement;if(a&&a.matches('input'))a.blur()};
+$('w1').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hide()}});
+$('done').addEventListener('pointerdown',e=>{e.preventDefault();hide()});
+$('done').addEventListener('click',hide);
+for(const t of['pointerdown','touchstart'])document.addEventListener(t,e=>{if(!e.target.closest('input,select,label,.done'))hide()},{capture:true,passive:true});
+$('g2').addEventListener('change',()=>{opts($('f2'),$('g2').value);render()});
+$('f2').addEventListener('change',render);
+$('bases').addEventListener('click',e=>{const c=e.target.closest('[data-b]');if(c){basis=c.dataset.b;render()}});
+$('tabs').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c){tab=c.dataset.t;render()}});
+$('list').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c){setSide(2,+c.dataset.f);render()}});
+$('swap').addEventListener('click',()=>{const a=+$('f1').value,b=+$('f2').value,w2=parseFloat($('w2').textContent);setSide(1,b);setSide(2,a);if(w2>0)$('w1').value=Math.round(w2);autoBasis();render()});
+
+function renderMine(){
+ const ms=F.filter(f=>f.cu);
+ $('mcount').textContent=ms.length?`（已加 ${ms.length} 個）`:'';
+ $('mylist').innerHTML=ms.length?ms.map(f=>`<div class="mine"><span><b>${esc(f.n)}</b>　${gOf(f.g).n}・每 100 克 蛋白質 ${f.p}・脂肪 ${f.f}・碳水 ${f.c}・${Math.round(f.k)} 大卡</span><button type="button" class="chip" data-del="${f.i}">刪除</button></div>`).join(''):'<p class="lead" style="margin:0">還沒有自訂食物。</p>';
+}
+let addSide=2;
+document.addEventListener('click',e=>{const b=e.target.closest('.addlink');if(!b)return;
+ addSide=+b.dataset.side;$('cg').value=$('g'+addSide).value;const m=$('mine');m.open=true;
+ m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ $('cmsg').textContent=addSide===1?'加入後會設為「原本要吃」的食物。':'加入後會設為「想改吃」的食物。';
+ setTimeout(()=>$('cn').focus({preventScroll:true}),350)});
+$('cg').innerHTML=G.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
+$('cf').addEventListener('submit',e=>{
+ e.preventDefault();
+ const n=$('cn').value.trim(),num=id=>Math.max(0,parseFloat($(id).value)||0);
+ const p=num('cp'),fa=num('cfa'),c=num('cc'),fb=num('cb');
+ if(!n){$('cmsg').textContent='請填名稱。';return}
+ if(p+fa+c<=0){$('cmsg').textContent='蛋白質、脂肪、碳水至少要填一項。';return}
+ const k=num('ck')||Math.round(p*4+c*4+fa*9),uw=num('cuw'),u=$('cun').value.trim();
+ const i=Math.max(999,...F.map(f=>f.i))+1;
+ F.push({i,n,g:$('cg').value,p,f:fa,c,fb,k,u:uw?(u||'份'):undefined,uw:uw||undefined,cu:true});
+ saveC();$('cf').reset();$('cmsg').textContent=`已加入「${n}」，已設為${addSide===1?'原本要吃':'想改吃'}的食物。`;
+ setSide(addSide,i);if(addSide===1)autoBasis();render();save();
+});
+$('mylist').addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');if(!d)return;
+ const i=+d.dataset.del,k=F.findIndex(f=>f.i===i);if(k<0)return;
+ F.splice(k,1);saveC();
+ if(+$('f1').value===i){setSide(1,0);autoBasis()}
+ if(+$('f2').value===i)setSide(2,2);
+ $('cmsg').textContent='已刪除。';render();save();
+});
+
+// 初始：100 克雞胸肉 → 梅花豬，以蛋白質等量
+setSide(1,0);setSide(2,2);
+try{const s=JSON.parse(localStorage.getItem('swap-state')||'null');if(s){setSide(1,s.a);setSide(2,s.b);$('w1').value=s.w;basis=s.basis;tab=s.tab}}catch(e){}
+render();
+addEventListener('input',save);addEventListener('change',save);addEventListener('click',save);
+function save(){try{localStorage.setItem('swap-state',JSON.stringify({a:+$('f1').value,b:+$('f2').value,w:$('w1').value,basis,tab}))}catch(e){}}
+const CF=['cn','cg','cp','cfa','cc','cb','ck','cuw','cun'];
+window.claude?.hot?.snapshot?.(()=>({a:+$('f1').value,b:+$('f2').value,w:$('w1').value,basis,tab,cf:CF.map(id=>$(id).value)}));
+window.claude?.hot?.ready?.(d=>{if(d&&d.a!=null){setSide(1,d.a);setSide(2,d.b);$('w1').value=d.w;basis=d.basis;tab=d.tab;d.cf?.forEach((v,k)=>{$(CF[k]).value=v});render()}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',[...document.querySelectorAll('#list .item')].map(x=>({食物:x.querySelector('.n').textContent,替換克數:x.querySelector('.g').textContent,說明:x.querySelector('.d').textContent}))));
+}
+</script>
+</body>
+</html>
