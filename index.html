@@ -77,6 +77,13 @@ input::placeholder{color:var(--mute);opacity:.6;font-size:14px}
 .more[open] summary::before{content:"－"}
 .more .cmp{border-top:0;padding-top:4px;margin:12px 0 20px}
 .more .leg{margin-top:4px}
+.cta{margin-top:clamp(36px,5vw,64px);border-top:1px solid var(--ink);padding-top:20px}
+.cta .vol{margin-bottom:10px}
+.cta h3{margin:0 0 8px}
+.ctab{display:flex;flex-wrap:wrap;gap:10px}
+.ctab a{display:inline-flex;align-items:center;min-height:44px;padding:6px 22px;border:1px solid var(--ink);border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
+.ctab a:first-child{background:var(--ink);color:var(--bg)}
+.ctab a:hover{border-color:var(--red)}
 .src{font-size:13px;color:var(--mute);margin:0 0 8px;max-width:60ch}
 .more .src:last-child{margin-top:8px}
 .note:empty{display:none}
@@ -202,6 +209,12 @@ footer p{max-width:80ch;margin:0 0 8px}
   <p class="lead">依國民健康署「食物代換表」（2019 年 5 月版）的定義，同一類裡的一份可以直接互換。</p>
   <div class="groups" id="groups"></div>
 </section>
+<section class="cta" id="cta" hidden aria-label="下一步">
+  <div class="vol">編輯部的話</div>
+  <h3 id="ctah"></h3>
+  <p class="lead" id="ctap"></p>
+  <div class="ctab" id="ctab"></div>
+</section>
 </div></main>
 
 <footer class="band"><div class="wrap">
@@ -311,6 +324,15 @@ const B=[
  {id:'k',n:'熱量',u:'大卡'},{id:'fb',n:'膳食纖維',u:'克'}];
 const M=[['k','熱量','大卡'],['p','蛋白質','克'],['c','碳水化合物','克'],['f','脂肪','克']];
 const $=id=>document.getElementById(id);
+// 引流區塊：填上連結就會出現；全部留空則整塊隱藏
+const CTA={
+ title:'想要一份照你的習慣排的備餐菜單？',
+ text:'這個工具算得出份量，但每個人的作息、口味和目標都不一樣。',
+ links:[
+  ['預約諮詢',''],   // 例如預約表單網址
+  ['加 LINE 好友',''], // 例如 https://lin.ee/xxxx
+  ['追蹤 Instagram',''] // 例如 https://instagram.com/你的帳號
+ ]};
 const byId=i=>F.find(f=>f.i==i)||F[0];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // 自訂食物：存在這台裝置的瀏覽器
@@ -392,6 +414,8 @@ $('tabs').addEventListener('click',e=>{const c=e.target.closest('[data-t]');if(c
 $('list').addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(c){setSide(2,+c.dataset.f);render()}});
 $('swap').addEventListener('click',()=>{const a=+$('f1').value,b=+$('f2').value,w2=parseFloat($('w2').textContent);setSide(1,b);setSide(2,a);if(w2>0)$('w1').value=Math.round(w2);autoBasis();render()});
 
+{const ls=CTA.links.filter(l=>l[1]);if(ls.length){$('cta').hidden=false;$('ctah').textContent=CTA.title;$('ctap').textContent=CTA.text;
+ $('ctab').innerHTML=ls.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}}
 function renderMine(){
  const ms=F.filter(f=>f.cu);
  $('mcount').textContent=ms.length?`（已加 ${ms.length} 個）`:'';
