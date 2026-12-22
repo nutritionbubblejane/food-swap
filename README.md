@@ -28,3 +28,7 @@
 ## 免責聲明
 
 本工具僅供飲食規劃參考，不構成醫療或營養建議。若有疾病或特殊飲食需求，請依營養師或醫師建議調整。文中提到的品牌名稱與商標屬於各自的所有者，與本專案無合作關係。
+
+## 縮圖
+
+`thumb.png`（1200×630）是分享連結時顯示的預覽圖，頁面裡的 `og:image` 指向 GitHub Pages 上的這張圖。若 repository 名稱或帳號不同，記得改 `index.html` 裡的網址。GitHub repository 本身的預覽圖要到 Settings → General → Social preview 手動上傳同一張圖。
