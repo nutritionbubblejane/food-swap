@@ -69,7 +69,16 @@ input::placeholder{color:var(--mute);opacity:.6;font-size:14px}
 .chip{min-height:44px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.note{grid-column:1/-1;margin:0;padding:12px 0 12px 16px;border-left:2px solid var(--mus);font-size:15px}
+.note{grid-column:1/-1;margin:0;padding:2px 0 2px 12px;border-left:2px solid var(--mus);font-size:14px;color:var(--mute)}
+.more{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:4px}
+.more summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--red)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"＋";display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;font-size:12px}
+.more[open] summary::before{content:"－"}
+.more .cmp{border-top:0;padding-top:4px;margin:12px 0 20px}
+.more .leg{margin-top:4px}
+.src{font-size:13px;color:var(--mute);margin:0 0 8px;max-width:60ch}
+.more .src:last-child{margin-top:8px}
 .note:empty{display:none}
 .cmp{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 32px;border-top:1px dashed var(--line);padding-top:20px}
 .m b{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
@@ -109,7 +118,7 @@ footer p{max-width:80ch;margin:0 0 8px}
 <div>
 <div class="vol">食材手帖　第一號</div>
 <h1>食材等量替換</h1>
-<p>原本打算吃的，今天想換一換。選一個基準，例如蛋白質，就能算出新食材該吃幾克，也看得見熱量與脂肪悄悄差了多少。</p>
+<p>原本打算吃的，今天想換一換。照食物代換表算出新食材要吃幾份、幾克，也看得見熱量與脂肪悄悄差了多少。</p>
 </div>
 <svg viewBox="0 0 300 190" role="img" aria-label="手繪風天秤，兩邊各放一盤食材">
  <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -153,10 +162,15 @@ footer p{max-width:80ch;margin:0 0 8px}
     <div class="sub" id="s2"></div>
     <button type="button" class="addlink" data-side="2">＋ 找不到？加入自己的食物</button>
   </div>
-  <div class="basis" role="group" aria-label="替換基準"><span>以什麼等量：</span><div id="bases" style="display:contents"></div></div>
   <p class="note" id="note"></p>
-  <div class="leg"><span><i style="background:var(--a)"></i>原本的分量</span><span><i style="background:var(--b)"></i>替換後的分量</span></div>
-  <div class="cmp" id="cmp"></div>
+  <details class="more" id="more">
+    <summary>看實際營養素</summary>
+    <p class="src">以下是衛福部食品營養成分資料庫的實際數值。代換表把同一級的食物當成一樣，實際上熱量和脂肪可能差很多。</p>
+    <div class="leg"><span><i style="background:var(--a)"></i>原本的分量</span><span><i style="background:var(--b)"></i>替換後的分量</span></div>
+    <div class="cmp" id="cmp"></div>
+    <div class="basis" role="group" aria-label="換算基準"><span>換算基準：</span><div id="bases" style="display:contents"></div></div>
+    <p class="src">預設依代換表份數；也可以改成蛋白質、碳水等營養素等量。</p>
+  </details>
 </section>
 
 <details id="mine" class="minebox">
@@ -185,13 +199,14 @@ footer p{max-width:80ch;margin:0 0 8px}
 </section>
 <section style="margin-top:clamp(28px,4vw,48px)">
   <h3>六大類的「一份」是多少</h3>
-  <p class="lead">依衛福部食物代換表的定義，同一類裡的一份可以直接互換；工具會用這個換算顯示「約幾份」。</p>
+  <p class="lead">依國民健康署「食物代換表」（2019 年 5 月版）的定義，同一類裡的一份可以直接互換。</p>
   <div class="groups" id="groups"></div>
 </section>
 </div></main>
 
 <footer class="band"><div class="wrap">
 <p>一般食物的營養數值取自衛福部食品藥物管理署「食品營養成分資料庫」開放資料（2026-12-22 取得），為每 100 克可食部分；有平均值的採平均值，否則採較新的取樣。肉類、蔬菜、水果為生重，白飯為煮熟重量。標「估計值」的 10 項資料庫沒有，為常見產品的一般值；進口酪梨參考美國農業部加州 Hass 酪梨的數值。有品牌名稱的項目取自官網、電商頁面或包裝標示。品種、部位、口味、包裝版本與烹調方式都會造成差異，實際請以包裝標示為準。</p>
+<p>份數與每份克數依國民健康署「食物代換表」（2019 年 5 月版）；代換表沒有列出的食物（例如品牌豆漿、蛋白粉），依該類一份的營養素換算，並標示「依營養素換算」。</p>
 <p>此工具僅供飲食規劃參考，若有疾病或特殊飲食需求，請依營養師或醫師建議調整。</p>
 </div></footer>
 
@@ -283,9 +298,17 @@ const F=[
  ['Myprotein Impact 乳清（黑芝麻拿鐵）','dairy',72,5.9,8.3,0,375,'匙',30],
  ['Dymatize ISO100（香草）','dairy',89,1,2,0,379,'匙',28]
 ].map((r,i)=>({i,n:r[0],g:r[1],p:r[2],f:r[3],c:r[4],fb:r[5],k:r[6],u:r[7]||undefined,uw:r[8]||undefined,est:!!r[9]}));
+// 國民健康署食物代換表（2019 年 5 月版）：食物 index → [每份可食克數, 分級, 代換表上的名稱]
+const EX={0:[30,'低脂','雞里肉、雞胸肉'],1:[40,'低脂','雞腿'],2:[35,'超高脂','梅花肉'],3:[35,'低脂','豬大里肌'],4:[35,'低脂','牛腱'],
+ 6:[35,'中脂','鮭魚'],7:[35,'低脂','一般魚類'],8:[50,'低脂','蝦仁'],10:[55,'中脂','雞蛋'],11:[80,'中脂','傳統豆腐'],12:[140,'中脂','嫩豆腐'],
+ 13:[190,'低脂','無糖豆漿'],14:[50,'低脂','毛豆'],15:[40,'','飯'],16:[40,'','飯'],17:[20,'','麥片'],18:[55,'','蕃薯'],19:[90,'','馬鈴薯'],
+ 20:[85,'','南瓜'],21:[85,'','玉米或玉米粒'],22:[30,'','吐司'],23:[60,'','麵條（熟）'],24:[25,'','紅豆（乾）'],
+ 25:[240,'全脂','全脂奶'],26:[240,'低脂','低脂奶'],27:[240,'脫脂','脫脂奶'],28:[210,'低脂','優格（無糖）'],30:[45,'全脂','起司片'],31:[30,'全脂','全脂奶粉'],
+ 40:[70,'','香蕉'],41:[130,'','富士蘋果'],42:[155,'','土芭樂'],43:[105,'','奇異果'],44:[85,'','葡萄'],45:[180,'','紅西瓜'],46:[150,'','木瓜'],47:[130,'','柳丁'],
+ 49:[5,'','橄欖油'],50:[6,'','牛油'],51:[40,'','加州酪梨'],52:[7,'','杏仁果'],53:[7,'','核桃仁'],54:[10,'','腰果'],55:[13,'','各式花生仁'],56:[10,'','黑（白）芝麻'],57:[8,'','蛋黃醬']};
 const B=[
- {id:'p',n:'蛋白質',u:'克'},{id:'c',n:'碳水化合物',u:'克'},{id:'f',n:'脂肪',u:'克'},
- {id:'k',n:'熱量',u:'大卡'},{id:'fb',n:'膳食纖維',u:'克'},{id:'s',n:'代換份數',u:'份'}];
+ {id:'s',n:'代換表份數',u:'份'},{id:'p',n:'蛋白質',u:'克'},{id:'c',n:'碳水化合物',u:'克'},{id:'f',n:'脂肪',u:'克'},
+ {id:'k',n:'熱量',u:'大卡'},{id:'fb',n:'膳食纖維',u:'克'}];
 const M=[['k','熱量','大卡'],['p','蛋白質','克'],['c','碳水化合物','克'],['f','脂肪','克']];
 const $=id=>document.getElementById(id);
 const byId=i=>F.find(f=>f.i==i)||F[0];
@@ -297,37 +320,39 @@ const saveC=()=>{try{localStorage.setItem('swap-custom',JSON.stringify(F.filter(
 const gOf=id=>G.find(g=>g.id===id);
 const r1=x=>Math.round(x*10)/10;
 // 一份的克數
-const serv=f=>{const g=gOf(f.g);if(g.key==='w')return g.per;const v=f[g.key];return v>0.5?g.per/v*100:null};
+const serv=f=>{if(!f.cu&&EX[f.i])return EX[f.i][0];const g=gOf(f.g);if(g.key==='w')return g.per;const v=f[g.key];return v>0.5?g.per/v*100:null};
+const inEx=f=>(!f.cu&&!!EX[f.i])||gOf(f.g).key==='w';
+const keyOf=g=>{const k=gOf(g).key;return k==='w'?'k':k};
 const amt=(f,b,w)=>b==='s'?(serv(f)?w/serv(f):0):f[b]*w/100;
-let basis='p',tab='same',pinned=false;
+let basis='s',tab='same',pinned=false;
 
 function opts(sel,g,keep){const fs=F.filter(f=>f.g===g);sel.innerHTML=fs.map(f=>`<option value="${f.i}">${esc(f.n)}${f.cu?'（自訂）':f.est?'（估計值）':''}</option>`).join('');if(keep!=null&&fs.some(f=>f.i==keep))sel.value=keep}
 for(const s of[$('g1'),$('g2')])s.innerHTML=G.map(g=>`<option value="${g.id}">${g.n}</option>`).join('');
 $('bases').innerHTML=B.map(b=>`<button type="button" class="chip" data-b="${b.id}">${b.n}</button>`).join('');
 $('groups').innerHTML=G.map(g=>`<div class="grp" style="--c:${g.c}"><b>${g.n}</b><span>1 份＝${g.def}</span><br><span>例：${g.ex}</span></div>`).join('');
 
-function autoBasis(){const g=gOf(byId($('f1').value).g);basis=g.key==='w'?'s':g.key}
+function autoBasis(){basis='s'}
 function unitTxt(f,w){return f.u?`，約 ${r1(w/f.uw)} ${f.u}`:''}
-function servTxt(f,w){const s=serv(f);return s?`約 ${r1(w/s)} 份${gOf(f.g).n}`:''}
+function servTxt(f,w){const s=serv(f);if(!s)return '';const e=!f.cu&&EX[f.i],lv=e&&e[1]?`（${e[1]}）`:'';
+ return `約 ${r1(w/s)} 份${gOf(f.g).n}${lv}・1 份 ${Math.round(s)} 克${inEx(f)?'':'（依營養素換算）'}`}
 
 function render(){
  const a=byId($('f1').value),b=byId($('f2').value),w=Math.max(0,parseFloat($('w1').value)||0);
- const bb=B.find(x=>x.id===basis);
+ const cross=basis==='s'&&a.g!==b.g,eb=cross?keyOf(a.g):basis;
+ const bb=B.find(x=>x.id===eb);
  for(const c of document.querySelectorAll('[data-b]'))c.setAttribute('aria-pressed',c.dataset.b===basis);
  $('s1').textContent=w?[servTxt(a,w),unitTxt(a,w).slice(1)].filter(Boolean).join('，'):'';
- const need=amt(a,basis,w),per=amt(b,basis,100);
+ const need=amt(a,eb,w),per=amt(b,eb,100);
  let w2=null,note='';
- if(basis==='s'&&a.g!==b.g)note=`「代換份數」只適用同一類食物互換；${a.n}和${b.n}不同類，建議改用蛋白質、碳水或熱量當基準。`;
  if(need<=0.05&&w)note=`${w} 克${a.n}幾乎不含${bb.n}，沒辦法用這個基準換算，試試其他基準。`;
  else if(per<=0.05)note=`${b.n}幾乎不含${bb.n}，沒辦法用它補足，試試其他基準或其他食物。`;
  else w2=need/per*100;
- if(basis==='s'&&a.g!==b.g)w2=null;
  if(w2!=null){
   $('w2').innerHTML=`${Math.round(w2)}<small>克</small>`;
-  $('s2').textContent=[servTxt(b,w2),unitTxt(b,w2).slice(1)].filter(Boolean).join('，');
+  $('s2').textContent=cross?`不同類食物，改以${bb.n}等量換算${unitTxt(b,w2)}`:[servTxt(b,w2),unitTxt(b,w2).slice(1)].filter(Boolean).join('，');
   const dk=b.k*w2/100-a.k*w/100;
   if(w2>1000)note=`要吃到 ${Math.round(w2)} 克${b.n}才補得到同樣的${bb.n}，實際上不太可行，可以考慮同類的其他食物。`;
-  else if(Math.abs(dk)>=80&&basis!=='k')note=`${bb.n}一樣，但熱量${dk>0?'多了':'少了'}約 ${Math.round(Math.abs(dk))} 大卡${b.f*w2/100-a.f*w/100>5?`，主要來自脂肪（多 ${Math.round(b.f*w2/100-a.f*w/100)} 克）`:''}。`;
+  else if(Math.abs(dk)>=50&&eb!=='k'){const df=b.f*w2/100-a.f*w/100;note=`${eb==='s'?'份數':bb.n}一樣，但實際熱量${dk>0?'多':'少'}約 ${Math.round(Math.abs(dk))} 大卡${Math.abs(df)>=3?`、脂肪${df>0?'多':'少'} ${Math.round(Math.abs(df))} 克`:''}。`}
  }else{$('w2').textContent='–';$('s2').textContent=''}
  $('note').textContent=note;
  renderMine();
@@ -338,10 +363,10 @@ function render(){
   <div class="bar"><span class="t">替換</span><i style="width:${y/mx*85}%;background:var(--b)"></i></div></div>`});
  $('cmp').innerHTML=rows.join('');
  // 清單
- $('lh').textContent=basis==='s'?`同樣份數的${gOf(a.g).n}，換成其他食物要吃幾克`:`同樣的${bb.n}（${r1(need)} ${bb.u}），換成其他食物要吃幾克`;
+ $('lh').textContent=basis==='s'?`同樣是 ${r1(amt(a,'s',w))} 份${gOf(a.g).n}，換成其他食物要吃幾克`:`同樣的${bb.n}（${r1(need)} ${bb.u}），換成其他食物要吃幾克`;
  $('tabs').innerHTML=[{id:'same',n:'同類'},{id:'all',n:'全部'},...G].map(g=>`<button type="button" class="chip" data-t="${g.id}" aria-pressed="${g.id===tab}">${g.n}</button>`).join('');
  const gid=tab==='same'?b.g:tab;
- const list=F.filter(f=>gid==='all'||f.g===gid).map(f=>{const pv=amt(f,basis,100);const ok=need>0.05&&pv>0.05&&!(basis==='s'&&f.g!==a.g);const gw=ok?need/pv*100:null;return{f,gw,kc:ok?f.k*gw/100:0}});
+ const list=F.filter(f=>gid==='all'||f.g===gid).map(f=>{const lb=basis==='s'&&f.g!==a.g?keyOf(a.g):basis,nd=amt(a,lb,w),pv=amt(f,lb,100);const ok=nd>0.05&&pv>0.05;const gw=ok?nd/pv*100:null;return{f,gw,kc:ok?f.k*gw/100:0}});
  list.sort((x,y)=>(x.gw==null)-(y.gw==null)||(x.kc-y.kc));
  const mk=Math.max(...list.map(x=>x.kc),1);
  $('list').innerHTML=list.map(({f,gw,kc})=>`<button type="button" class="item${f.i===b.i?' on':''}${gw==null?' na':''}" data-f="${f.i}">
@@ -400,9 +425,9 @@ $('mylist').addEventListener('click',e=>{
  $('cmsg').textContent='已刪除。';render();save();
 });
 
-// 初始：100 克雞胸肉 → 梅花豬，以蛋白質等量
+// 初始：100 克雞胸肉 → 梅花豬，依代換表份數
 setSide(1,0);setSide(2,2);
-try{const s=JSON.parse(localStorage.getItem('swap-state')||'null');if(s){setSide(1,s.a);setSide(2,s.b);$('w1').value=s.w;basis=s.basis;tab=s.tab}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('swap-state')||'null');if(s){setSide(1,s.a);setSide(2,s.b);$('w1').value=s.w;tab=s.tab}}catch(e){}
 render();
 addEventListener('input',save);addEventListener('change',save);addEventListener('click',save);
 function save(){try{localStorage.setItem('swap-state',JSON.stringify({a:+$('f1').value,b:+$('f2').value,w:$('w1').value,basis,tab}))}catch(e){}}
